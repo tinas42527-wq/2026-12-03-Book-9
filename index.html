@@ -198,6 +198,9 @@
                         <span><strong>互動小秘訣：</strong>點擊下方標楷體手語句子中的<span class="underline decoration-teal-500 decoration-2 font-bold text-teal-700 mx-1">綠色底線詞彙</span>或<span class="px-1.5 py-0.5 bg-amber-200 rounded font-bold mx-1">語法符號</span>，右側會立即顯示手語打法與文法解析！</span>
                     </div>
 
+                    <!-- 課文影片 -->
+                    <div id="reader-video-box" class="mb-5"></div>
+
                     <!-- 課文句子列表容器 -->
                     <div id="reader-sentences-list" class="space-y-4">
                         <!-- 由 JS 動態產生 -->
@@ -1999,8 +2002,41 @@
             renderReaderContent();
         }
 
+        // 各單元課文手語影片（Google 雲端硬碟）；start = 課文開始的時間（秒）
+        const UNIT_VIDEOS = {
+            1: { id: '1mQ4aRijPELP12vTLgczW3L4KlY2aPqDQ', start: 276, label: '4:36' },
+            2: { id: '1m-rPZZwHLNQLHezeI4PN3Ka4CyOy9Nvb', start: 171, label: '2:51' },
+            3: { id: '1Kw8dtF4p3wby7UI8VwRa3HJ-s0JOTSPj', start: 177, label: '2:57' },
+            4: { id: '1griXcbZYKkv7P8L6oWwKPn4ZPkg84C8V', start: 188, label: '3:08' },
+            5: { id: '1F-4kJB8euZ9jeTZFtChQjZQSmLKEgIaM', start: 231, label: '3:51' }
+        };
+
+        function renderUnitVideo(unit) {
+            const box = document.getElementById('reader-video-box');
+            const v = UNIT_VIDEOS[unit];
+            if (!box) return;
+            if (!v) { box.innerHTML = ''; return; }
+            box.innerHTML = `
+                <details class="rounded-2xl border border-teal-200 bg-teal-50/60 overflow-hidden" open>
+                    <summary class="cursor-pointer select-none px-4 py-2.5 text-sm font-black text-teal-800 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-play text-teal-600"></i> 第 ${unit} 單元課文手語影片
+                        <span class="ml-auto text-xs font-bold text-teal-700 bg-white px-2 py-0.5 rounded-lg border border-teal-200">課文從 ${v.label} 開始</span>
+                    </summary>
+                    <div class="p-3 space-y-2">
+                        <div class="relative w-full rounded-xl overflow-hidden bg-black" style="aspect-ratio:16/9">
+                            <iframe src="https://drive.google.com/file/d/${v.id}/preview" class="absolute inset-0 w-full h-full" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="第 ${unit} 單元課文手語影片"></iframe>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs text-teal-900">
+                            <span><i class="fa-solid fa-clock mr-1"></i>影片前段是詞彙介紹，請把進度拉到 <strong>${v.label}</strong> 開始看課文。</span>
+                            <a href="https://drive.google.com/file/d/${v.id}/view" target="_blank" rel="noopener" class="ml-auto px-2.5 py-1 rounded-lg bg-white border border-teal-300 font-bold text-teal-800 hover:bg-teal-100">在新分頁開啟 <i class="fa-solid fa-arrow-up-right-from-square ml-0.5"></i></a>
+                        </div>
+                    </div>
+                </details>`;
+        }
+
         function renderReaderContent() {
             const lesson = LESSONS_DATA.find(u => u.unit === currentUnit);
+            renderUnitVideo(lesson.unit);
             document.getElementById('reader-unit-badge').textContent = `第 ${lesson.unit} 單元`;
             document.getElementById('reader-unit-title').textContent = lesson.title;
 
